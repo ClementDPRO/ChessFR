@@ -1,10 +1,9 @@
 package fr.clemdefrance.piece;
 
+import fr.clemdefrance.Screen.Frame;
 import fr.clemdefrance.enu.Piece;
 
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Image;
+import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
@@ -27,11 +26,14 @@ public class Pions extends JPanel implements MouseListener {
     private static Pions selectionne = null;
     public static String caseSelectionnee = null;
 
+    private boolean white;
+
     public Pions(String ImagePath, int type, String letter, String number, Plate plate, String name) {
         this.type = type;
         this.letter = letter;
         this.number = number;
         this.plate = plate;
+        this.white = ImagePath.contains("/White/");
         this.setName(name);
 
 
@@ -77,6 +79,9 @@ public class Pions extends JPanel implements MouseListener {
 
     private void setSelected(boolean value) {
         if (isClick == value) return;
+
+        if (value && isWhite() != Frame.isPlayerWhite()) return;
+
         isClick = value;
 
         int nouvelle = value ? 124 : 100;
@@ -92,7 +97,19 @@ public class Pions extends JPanel implements MouseListener {
         repaint();
     }
 
-;
+    public boolean isWhite() {
+        return white;
+    }
+
+    public boolean isBlack() {
+        return !white;
+    }
+
+    public boolean SameColor(Pions other) {
+        return this.white == other.white || this.isBlack() == other.isBlack();
+    }
+
+    ;
 
     public int getDirection() { return direction; }
     public int getLigneDepart() { return ligneDepart; }
@@ -110,6 +127,18 @@ public class Pions extends JPanel implements MouseListener {
 
     @Override
     public void mouseClicked(MouseEvent e) {
+        if (isWhite() != Frame.isPlayerWhite()) {
+            if (selectionne != null) {
+                for (Case c : Frame.Cases) {
+                    if (c.getLetter().equals(letter) && c.getNumber().equals(number)) {
+                        c.mouseClicked(e);
+                        break;
+                    }
+                }
+            }
+            return;
+        }
+
         if (selectionne == this) {
             setSelected(false);
             selectionne = null;
@@ -124,7 +153,30 @@ public class Pions extends JPanel implements MouseListener {
         selectionne = this;
         setSelected(true);
         caseSelectionnee = letter + number;
-        System.out.println("Pion sélectionné : " + caseSelectionnee);
+    }
+
+    public void destroy() {
+        if(selectionne == this) {
+            selectionne = null;
+            caseSelectionnee = null;
+        }
+
+        Frame.pions.remove(this);
+
+        if(isWhite()) {
+            Game.whiteEat.add(this);
+        } else {
+            Game.blackEat.add(this);
+        }
+
+        Container parent = getParent();
+        if (parent != null) {
+            parent.remove(this);
+            parent.revalidate();
+            parent.repaint();
+        }
+
+        removeMouseListener(this);
     }
 
     public static Pions getSelectionne() {

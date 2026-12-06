@@ -15,6 +15,7 @@ public class Frame extends JFrame {
 
 	public static final List<Pions> pions = new ArrayList<>();
 	public static final List<Case> Cases = new ArrayList<>();
+	private static boolean whitePlayer;
 
 	private static final int PION = 0, TOUR = 1, CAVALIER = 2, FOU = 3, REINE = 4, ROI = 5;
 
@@ -46,10 +47,30 @@ public class Frame extends JFrame {
 	public void organize(Background bg) {
 		boolean blancsLignes12 = new Random().nextBoolean();
 
+		whitePlayer = !blancsLignes12;
+
 		creerCamp(bg, true,  blancsLignes12 ? "2" : "7", blancsLignes12 ? "1" : "8");
 		creerCamp(bg, false, blancsLignes12 ? "7" : "2", blancsLignes12 ? "8" : "1");
 
 		bg.repaint();
+	}
+
+	public static boolean isPlayerWhite() {
+		return whitePlayer;
+	}
+
+	public static String getPlayerColor() {
+		return whitePlayer ? "White" : "Black";
+	}
+
+	public static Pions getPieceInCase(String letter, String number) {
+			for(Pions pion : pions) {
+				if(Objects.equals(pion.getNumber(), number) && Objects.equals(pion.getLetter(), letter)) {
+					return pion;
+				}
+			}
+
+			return null;
 	}
 
 	private void creerCamp(Background bg, boolean blanc, String rangPions, String rangPieces) {
